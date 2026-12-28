@@ -1,4 +1,4 @@
-import {expireReservationsAtomically,reconcileExpiryArchive,cleanupExpiredAuth,cronOutboxReady,queueCronReminder as storeCronReminder,deliverCronMail} from './cron-recovery.mjs';
+import {CRON_SQL,expireReservationsAtomically,reconcileExpiryArchive,cleanupExpiredAuth,cronOutboxReady,queueCronReminder as storeCronReminder,deliverCronMail} from './cron-recovery.mjs';
 import {runScheduledDuties} from './scheduled-duties.mjs';
 import {leanReadiness} from './lean-readiness.js';
 import {COUNTERMODEL_VERSION,publicCountermodelMissions,replayCountermodelSession} from "../public/countermodel-core.mjs";
@@ -1007,15 +1007,9 @@ async function taskDependencies(env, taskId) {
   return {edges,groups,state:dependencyState(edges,groups)};
 }
 
-async function publicTaskGraph(env) {
-  const [tasks,edges,groups]=await Promise.all([
-    env.COMMONS_DB.prepare(
-      `SELECT id,title,summary,min_level,claim_mode,required_skill,program_id,program_step,category,
-              priority,why_now,deliverable,verification_rule,acceptance_criteria,success_metric
-       FROM tasks
-       WHERE status='open' AND publication_state='published' AND need_status='needed'
-       ORDER BY priority DESC,COALESCE(program_id,''),COALESCE(program_step,999),id`
-    ).all(),
+// The task graph without the task text, for callers that load the tasks themselves.
+async function publicTaskLinks(env) {
+  const [edges,groups]=await Promise.all([
     env.COMMONS_DB.prepare(
       `SELECT d.task_id,
               CASE WHEN source.publication_state='published' THEN d.depends_on_task_id ELSE 'INTERNAL-PREREQUISITE' END AS depends_on_task_id,
@@ -1040,10 +1034,23 @@ async function publicTaskGraph(env) {
     ).all(),
   ]);
   return {
-    tasks:tasks.results||[],
     edges:(edges.results||[]).map(row=>({...row,completed:Boolean(Number(row.completed))})),
     groups:groups.results||[],
   };
+}
+
+async function publicTaskGraph(env) {
+  const [tasks,links]=await Promise.all([
+    env.COMMONS_DB.prepare(
+      `SELECT id,title,summary,min_level,claim_mode,required_skill,program_id,program_step,category,
+              priority,why_now,deliverable,verification_rule,acceptance_criteria,success_metric
+       FROM tasks
+       WHERE status='open' AND publication_state='published' AND need_status='needed'
+       ORDER BY priority DESC,COALESCE(program_id,''),COALESCE(program_step,999),id`
+    ).all(),
+    publicTaskLinks(env),
+  ]);
+  return {tasks:tasks.results||[],...links};
 }
 
 // Migration 0026 adds the retry table. Until the owner applies it, a reminder is
@@ -1124,8 +1131,16 @@ async function remindPendingReviews(env) {
 }
 
 async function expireStaleWork(env) {
-  // Atomic task transition, journal intent and durable notification intent.
-  return expireReservationsAtomically(env);
+  // Page visits expire reservations too, not only the hourly job. The outbox is used only
+  // once its table exists: before that nothing empties it, and the notice would never be sent.
+  // Almost every visit finds nothing to expire and stops after this one round of reads.
+  const now = nowIso();
+  const [outbox,stale] = await Promise.all([
+    cronOutboxReady(env),
+    env.COMMONS_DB.prepare(CRON_SQL.stale).bind(now,now,1).first(),
+  ]);
+  if (!stale) return 0;
+  return outbox ? expireReservationsAtomically(env) : expireStaleWorkDirect(env);
 }
 
 // The behaviour before migration 0026: change the task, send the email, write the
@@ -1741,10 +1756,19 @@ async function requestSkill(request, env, user) {
 }
 
 async function listTasks(request, env) {
-  await expireStaleWork(env);
-  const user = await currentUser(request, env);
-  const skillSet = user ? await verifiedSkills(env,user.id) : new Set();
-  const graph=await publicTaskGraph(env);
+  const [,user] = await Promise.all([expireStaleWork(env), currentUser(request, env)]);
+  const [skillSet,graph,tasks,own] = await Promise.all([
+    user ? verifiedSkills(env,user.id) : new Set(),
+    publicTaskLinks(env),
+    env.COMMONS_DB.prepare(
+      `SELECT * FROM tasks
+       WHERE status='open' AND publication_state='published' AND need_status='needed'
+       ORDER BY priority DESC,COALESCE(program_id,''),COALESCE(program_step,999),min_level,id`
+    ).all(),
+    user ? env.COMMONS_DB.prepare(
+      "SELECT task_id,status,id,requested_at,decision_due_at,reservation_expires_at,checkpoint_due_at,checkpoint_status FROM task_requests WHERE user_id=? ORDER BY requested_at DESC"
+    ).bind(user.id).all() : {results:[]},
+  ]);
   const depMap=new Map();
   const groupMap=new Map();
   for(const edge of graph.edges){
@@ -1755,20 +1779,8 @@ async function listTasks(request, env) {
     if(!groupMap.has(group.task_id))groupMap.set(group.task_id,[]);
     groupMap.get(group.task_id).push(group);
   }
-
-  const tasks = await env.COMMONS_DB.prepare(
-    `SELECT * FROM tasks
-     WHERE status='open' AND publication_state='published' AND need_status='needed'
-     ORDER BY priority DESC,COALESCE(program_id,''),COALESCE(program_step,999),min_level,id`
-  ).all();
-
-  let requestMap = new Map();
-  if (user) {
-    const own = await env.COMMONS_DB.prepare(
-      "SELECT task_id,status,id,requested_at,decision_due_at,reservation_expires_at,checkpoint_due_at,checkpoint_status FROM task_requests WHERE user_id=? ORDER BY requested_at DESC"
-    ).bind(user.id).all();
-    for (const row of own.results || []) if (!requestMap.has(row.task_id)) requestMap.set(row.task_id,row);
-  }
+  const requestMap = new Map();
+  for (const row of own.results || []) if (!requestMap.has(row.task_id)) requestMap.set(row.task_id,row);
 
   return json({
     user: user ? publicUser(user) : null,
@@ -4664,7 +4676,7 @@ export default {
     const now=nowIso();
     let outbox=false;
     const duties=[
-      ['expire_stale_work', () => outbox ? expireStaleWork(env) : expireStaleWorkDirect(env)],
+      ['expire_stale_work', () => outbox ? expireReservationsAtomically(env) : expireStaleWorkDirect(env)],
       ['reconcile_expiry_archive', () => outbox ? reconcileExpiryArchive(env,archiveLeanEvent(env)) : 0],
       ['cleanup_expired_auth', () => cleanupExpiredAuth(env,now,addDaysIso(now,-2))],
       ['remind_pending_reviews', remindPendingReviews],

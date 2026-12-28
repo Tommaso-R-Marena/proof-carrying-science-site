@@ -24,6 +24,9 @@ if cfg.get("workers_dev") is not True:
 if cfg.get("preview_urls") is not False:
     errors.append("preview_urls must remain disabled")
 
+if cfg.get("placement") != {"region": "aws:us-east-2"}:
+    errors.append("the account API must stay placed near the Commons database (free placement hint aws:us-east-2)")
+
 assets = cfg.get("assets", {})
 if assets.get("directory") != "./public":
     errors.append("deployable assets must remain scoped to ./public")

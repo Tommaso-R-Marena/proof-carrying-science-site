@@ -38,6 +38,20 @@ ready=0
 for _ in $(seq 1 50); do curl --silent --fail --max-time 2 http://127.0.0.1:8797/api/me > /dev/null && { ready=1; break; }; sleep 1; done
 [[ "$ready" -eq 1 ]] || { echo "Local Worker failed readiness" >&2; tail -35 "$temporary/worker.log" >&2; exit 1; }
 
+# A visit to the task list can expire a reservation before the hourly job does. It must send the notice
+# directly too: a notice left in the queue would never go out while the outbox table is missing.
+sql --command "INSERT INTO tasks(id,title,summary,claim_mode,expected_hours,created_at,updated_at) VALUES('cron-local-visited','Synthetic Visited Task','No real participant','approval',1,'2020-01-01T00:00:00Z','2020-01-01T00:00:00Z'); INSERT INTO task_requests(id,task_id,user_id,status,requested_at,decision_due_at,checkpoint_status,checkpoint_due_at,checkpoint_note,reservation_key) SELECT 'cron-local-visit','cron-local-visited',user_id,'approved',requested_at,decision_due_at,checkpoint_status,checkpoint_due_at,checkpoint_note,'cron-local-visited' FROM task_requests WHERE id='cron-local-request'"
+sql --command "CREATE TABLE cron_local_hold AS SELECT * FROM task_requests WHERE id IN ('cron-local-request','cron-local-pending'); DELETE FROM task_requests WHERE id IN ('cron-local-request','cron-local-pending')"
+curl --silent --show-error --fail --max-time 25 http://127.0.0.1:8797/api/tasks > "$temporary/tasks.json"
+sql --command "CREATE TABLE cron_local_visit_assert (ok INTEGER NOT NULL CHECK(ok=1)); INSERT INTO cron_local_visit_assert(ok) SELECT CASE WHEN
+ (SELECT status FROM task_requests WHERE id='cron-local-visit')='expired'
+ AND (SELECT COUNT(*) FROM audit_log WHERE action='task_request_expired' AND subject_id='cron-local-visit')=1
+ AND (SELECT COUNT(*) FROM notifications WHERE kind='task_expired')=1
+ AND (SELECT COUNT(*) FROM notifications WHERE email_state='queued')=0
+THEN 1 ELSE 0 END"
+echo 'PASS: a page visit expires a reservation and sends its notice directly'
+sql --command "DELETE FROM notifications; DELETE FROM task_requests; INSERT INTO task_requests SELECT * FROM cron_local_hold; DROP TABLE cron_local_hold"
+
 run ok
 echo 'PASS: the scheduled job succeeds without migration 0026'
 # Mail was attempted directly (state disabled: no transport here), not left queued.
@@ -51,7 +65,7 @@ sql --command "CREATE TABLE cron_local_assert (ok INTEGER NOT NULL CHECK(ok=1));
 THEN 1 ELSE 0 END"
 echo 'PASS: expiry, audit entry and direct notices happened once; nothing is stuck in a queue'
 run ok
-sql --command "INSERT INTO cron_local_assert(ok) SELECT CASE WHEN (SELECT COUNT(*) FROM notifications)=2 AND (SELECT COUNT(*) FROM audit_log WHERE action='task_request_expired')=1 THEN 1 ELSE 0 END"
+sql --command "INSERT INTO cron_local_assert(ok) SELECT CASE WHEN (SELECT COUNT(*) FROM notifications)=2 AND (SELECT COUNT(*) FROM audit_log WHERE action='task_request_expired' AND subject_id='cron-local-request')=1 THEN 1 ELSE 0 END"
 echo 'PASS: a second run repeats nothing'
 # Applying the migration switches the same running code over to the outbox.
 sql --file migrations/0026_cron_mail_outbox.sql

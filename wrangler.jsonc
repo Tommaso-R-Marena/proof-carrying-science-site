@@ -5,6 +5,9 @@
   "compatibility_date": "2026-09-28",
   "workers_dev": true,
   "preview_urls": false,
+  "placement": {
+    "region": "aws:us-east-2"
+  },
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,
