@@ -18,7 +18,8 @@ each change came from; it is not proof that the code is correct.
 ## What the check does
 
 `scripts/check_reconciled_prs.py` compares the committed tree with one retained source commit, named by
-its exact id and kept by the branch `archive/source-intake-20261228`. **Do not delete that branch.** (In
+its exact id and kept by the branch `archive/source-intake-20261228-2`, which contains the first one,
+`archive/source-intake-20261228`. **Do not delete either branch.** (In
 November this was a tag; the tool used today could not push tags.) Every original pull
 request head and the retained commit of 5 November 2026 are ancestors of it. Added, missing or changed
 files fail the check, except the four integration files it lists. `public/` must equal the retained
@@ -34,3 +35,18 @@ registry `OPEN_PRS.json` and its tag are kept unchanged.
 
 This check is not a required one, and it fails for any later change until a new intake is recorded. That
 is how it was designed in November.
+
+## Second intake, the same day
+
+The first change after the reconciliation was made the same day, so the retained source was recorded again:
+
+- The account API runs next to its database (`placement` in `wrangler.jsonc`, a free setting).
+- The task list needs two rounds of database reads instead of three, or six when signed in. Its answers
+  were compared byte for byte with the old version on a local copy, signed in and out.
+- Fix: when a visit to the task list expired a reservation, the notice went into the outbox that migration
+  0026 will empty. That migration has not been applied, so the notice would never have been sent. It is
+  now sent directly, as the hourly job already did. `scripts/test_local_cron_fallback.sh` covers this and
+  fails on the old code.
+- The privacy page says what the Rogue Below game's new person check does.
+
+The live database was not changed.

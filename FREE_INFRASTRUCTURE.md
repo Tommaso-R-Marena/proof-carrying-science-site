@@ -8,6 +8,7 @@ PCS should stay inexpensive enough to operate before commercial revenue while ma
 | --- | --- | --- |
 | Static hosting + edge delivery | Cloudflare Workers Free static assets | Public PCS website |
 | Commons account/API runtime | Cloudflare Workers Free | Authentication, contributor profiles, task access, founder review, scheduled cleanup |
+| API placement | Workers placement hint, `aws:us-east-2` | Account API runs near the Commons database, so a page that needs several reads waits less. Static pages are still served from the visitor's nearest location, and the hourly job is not affected |
 | Commons durable state | Cloudflare D1 (`pcs-commons`, US jurisdiction) | Accounts, hashed session/recovery state, verified levels/skills, task requests, submissions, notifications, audit records, rate limits |
 | TLS / workers.dev hostname | Cloudflare Workers Free | HTTPS production endpoint |
 | Aggregate visitor/performance analytics | Cloudflare Web Analytics | Privacy-first traffic and Core Web Vitals |
@@ -26,9 +27,11 @@ The repository's `scripts/check_free_infrastructure.py` gate protects this postu
 
 The Rogue Below game runs as its own Worker, `rogue-below`, with its own D1 database, `rogue-below-db` (US jurisdiction). It is deliberately not bound to the website Worker: it has no access to Commons accounts, secrets or `pcs-commons`, and the website has no access to its data. The site only links to it.
 
-It uses the same Workers Free account, so it shares the account's daily allowances (100,000 Worker requests, 100,000 D1 rows written and 5 million rows read). Its game files are static assets, which do not count against Worker requests. When an allowance runs out, requests fail until midnight UTC; nothing is billed. A set of six interviews uses about 8 requests and 12 row writes. Because the allowance is shared, a very busy day in the game could also pause account features on the website.
+It uses the same Workers Free account, so it shares the account's daily allowances (100,000 Worker requests, 100,000 D1 rows written and 5 million rows read). Its game files are static assets, which do not count against Worker requests. When an allowance runs out, requests fail until midnight UTC; nothing is billed. A set of six interviews uses about 8 requests and 18 row writes. Because the allowance is shared, a very busy day in the game could also pause account features on the website.
 
-The game stores study answers under a random code after explicit adult consent, and keeps no names, email addresses or internet addresses. Its request logs are off. See `public/privacy.html`.
+The game stores study answers under a random code after explicit adult consent, and keeps no names, email addresses or internet addresses. Its request logs are off; only its own error messages are kept. See `public/privacy.html`.
+
+Workers AI was used once, on 28 December 2026, to write the game's interviews with larger open models. It used about 8,500 of the 10,000 free daily neurons, an allocation that stops with an error instead of billing. Neither the website nor the game calls a model while people use it.
 
 ## Account/data boundary
 
@@ -48,7 +51,7 @@ The browser Project Mapper, package inspection, verifier fixtures, scientific pa
 ## Authentication / task-abuse controls
 
 The current pilot uses:
-- PBKDF2-SHA256 password derivation at 250,000 iterations;
+- PBKDF2-SHA256 password derivation at 100,000 iterations, the most Workers allows;
 - random 256-bit session tokens, stored server-side only by SHA-256 hash;
 - `HttpOnly; Secure; SameSite=Lax` session cookies;
 - one-time recovery codes displayed once, stored only by hash;
