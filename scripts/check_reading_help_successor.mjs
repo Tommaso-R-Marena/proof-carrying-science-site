@@ -1,6 +1,6 @@
-// Read-only check of the PROPOSED reading-help successor manifest (site-clarity-v2).
-// It does not replace scripts/verify_browser_ui_sources.mjs and grants nothing: the successor takes
-// effect only if the owner approves the verifier change described in docs/governance/CLAIMCHECK_PROPOSALS.md.
+// Read-only check of the reading-help successor manifest (site-clarity-v2).
+// It does not replace scripts/verify_browser_ui_sources.mjs, which has pinned this successor by digest since
+// 2026-12-28, and it grants nothing. It also checks the page-by-page difference and the browser evidence.
 import fs from 'node:fs';import crypto from 'node:crypto';import path from 'node:path';import assert from 'node:assert/strict';import {fileURLToPath,pathToFileURL} from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
@@ -28,6 +28,6 @@ export async function checkSuccessor(file='docs/evidence/site-clarity-v2/reading
  const run=JSON.parse(raw);assert.equal(run.status,'PASS');assert.equal(run.human_participants,0);
  const pages=fs.readdirSync(path.join(root,'public')).filter(n=>n.endsWith('.html')).sort();
  for(const width of ev.widths)assert.deepEqual(run.pages.filter(p=>p.width===width).map(p=>p.file).sort(),pages,'Fresh run does not cover every page at '+width);
- return {format:m.format,added_pages:d.added,unchanged_entries:d.unchanged_entries,pages_in_fresh_run:run.pages.length,historical_record_preserved:true,effective:false,scientific_acceptance:false};
+ return {format:m.format,added_pages:d.added,unchanged_entries:d.unchanged_entries,pages_in_fresh_run:run.pages.length,historical_record_preserved:true,effective:true,scientific_acceptance:false};
 }
 if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.url))checkSuccessor().then(r=>console.log(JSON.stringify(r))).catch(e=>{console.error(e.message);process.exitCode=1;});

@@ -18,5 +18,6 @@ jobs:
         with:
           python-version: '3.12.14'
       - run: |
+          # The check runs first and isolated (-I), so a file added beside it cannot replace a module it imports.
+          python -I scripts/check_reconciled_prs.py --site "$PWD"
           python scripts/test_reconciled_prs.py
-          python scripts/check_reconciled_prs.py --site "$PWD"

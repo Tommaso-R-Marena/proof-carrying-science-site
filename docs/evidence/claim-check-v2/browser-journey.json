@@ -7,7 +7,7 @@
    "width": 390,
    "examples": 6,
    "benchmark_rows": 8,
-   "recorded_rows": 22,
+   "recorded_rows": 18,
    "recorded_verdicts": [
     "A PERSON MUST REVIEW THE READING",
     "A PERSON MUST REVIEW THE READINGNothing attached to this number says it is this statistic (the statistic's wording occurs elsewhere in the sentence, or not at all).",
@@ -16,7 +16,6 @@
     "A PERSON MUST REVIEW THE READINGThe number is reproduced, but that alone does not show the sentence means this reading: “day” is printed after the number, but the manifest gives this column in g. The printed number has too few digits to carry evidence: only 9 comparable numbers exist (same decimals, same number of digits), so a chance match cannot be made unlikely (limit 2%).",
     "A PERSON MUST REVIEW THE READINGThe sentence gives a “±” value without saying whether it is a standard deviation, a standard error or an interval.",
     "A PERSON MUST REVIEW THE READINGThe sentence prints n = 351, but this reading uses 350 rows of the file. The authors probably analysed different rows or a different file version.",
-    "A PERSON MUST REVIEW THE READINGWhat a count counts (rows, individuals, sequences, sites) is not fixed by the sentence's wording, so a count that differs is never flagged automatically.",
     "NUMBER REPRODUCED",
     "NUMBER REPRODUCEDSupported by another number in the sentence: 12.0, 167.0.",
     "UNKNOWN",
@@ -43,7 +42,7 @@
    "width": 1280,
    "examples": 6,
    "benchmark_rows": 8,
-   "recorded_rows": 22,
+   "recorded_rows": 18,
    "recorded_verdicts": [
     "A PERSON MUST REVIEW THE READING",
     "A PERSON MUST REVIEW THE READINGNothing attached to this number says it is this statistic (the statistic's wording occurs elsewhere in the sentence, or not at all).",
@@ -52,7 +51,6 @@
     "A PERSON MUST REVIEW THE READINGThe number is reproduced, but that alone does not show the sentence means this reading: “day” is printed after the number, but the manifest gives this column in g. The printed number has too few digits to carry evidence: only 9 comparable numbers exist (same decimals, same number of digits), so a chance match cannot be made unlikely (limit 2%).",
     "A PERSON MUST REVIEW THE READINGThe sentence gives a “±” value without saying whether it is a standard deviation, a standard error or an interval.",
     "A PERSON MUST REVIEW THE READINGThe sentence prints n = 351, but this reading uses 350 rows of the file. The authors probably analysed different rows or a different file version.",
-    "A PERSON MUST REVIEW THE READINGWhat a count counts (rows, individuals, sequences, sites) is not fixed by the sentence's wording, so a count that differs is never flagged automatically.",
     "NUMBER REPRODUCED",
     "NUMBER REPRODUCEDSupported by another number in the sentence: 12.0, 167.0.",
     "UNKNOWN",

@@ -1,7 +1,16 @@
 # Proposed changes to protected files for the ClaimCheck page
 
-**Status: three proposals, each prepared and tested in a scratch copy. None is applied. Nothing
-here is approved, and the page must not be merged or deployed until the owner decides.**
+**Status, 28 December 2026: approved by the owner and applied.** Patches 01 and 03 are applied as
+written, except that patch 01 pins the refreshed evidence record. Patch 02 is replaced by one combined
+source intake for all website pull requests open that day
+([record](../reconciliation/RECONCILIATION_20261228.md)). The page was merged with a change the owner
+approved: readings proposed by the Nemotron model are left out of the examples, because its provider's
+terms do not clearly allow publishing them. No independent person has reviewed the page.
+
+The text below is the proposal of November 2026, kept as the record of what was proposed and why. Its
+commit ids, digests, census and step-by-step instructions are out of date: **do not execute section 5**.
+`scripts/check_claimcheck_proposals_consistency.py`, `scripts/dry_run_claimcheck_proposals.py` and
+`scripts/prepare_claimcheck_site_admission.py` describe that earlier state too.
 
 The draft PR adds one page (`/claim-check`), its tests and evidence. It edits no protected file.
 Four hosted checks are red on it for two reasons, and one question about CI is open:

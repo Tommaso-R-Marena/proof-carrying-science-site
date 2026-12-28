@@ -1,6 +1,6 @@
 {
   "format": "pcs-reading-help-requalification-v2",
-  "status": "PREPARED FOR OWNER REVIEW. Not effective: scripts/verify_browser_ui_sources.mjs still enforces the v1 pins until the owner approves the change.",
+  "status": "EFFECTIVE since 2026-12-28, by the owner's approval. scripts/verify_browser_ui_sources.mjs accepts exactly these bytes.",
   "scientific_acceptance": false,
   "human_participants": 0,
   "predecessor": {
@@ -40,13 +40,13 @@
       ],
       "page_checks": 152,
       "scientific_workflows": 12,
-      "environment": "wrangler dev --local (pinned 4.156.0) on 127.0.0.1:8788, Chromium build 1243, Playwright 1.64.1, 2026-11-12",
+      "environment": "wrangler dev --local (pinned 4.177.0) on 127.0.0.1:8788, Google Chrome for Testing 159.0.8154.112, 2026-12-28, after all page changes of that day; the result file is byte-identical to the run of 2026-11-12 (wrangler 4.156.0, Chromium build 1243)",
       "what_it_shows": "On every page, at 320 px and 1440 px: one visible title, the page help opens and gives a first action and a scope note, the glossary opens, no horizontal overflow (also with a fallback font), no runtime error, no write and no external request. Authored automation; no person took part."
     }
   },
   "not_established": [
     "that any person understands the help text",
     "that the new page is correct (see docs/CLAIM_CHECK_V1.md)",
-    "approval: this file is a proposal"
+    "independent review: no person outside the project has reviewed it"
   ]
 }
