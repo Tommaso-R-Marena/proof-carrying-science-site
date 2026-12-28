@@ -100,7 +100,7 @@ Recorded examples show, beside the recorded Lean result, the verdict the v1.1 po
 | Unknown | no kernel result |
 
 A verdict can only be weaker than the recorded Lean result (`tests/claim-check-page.test.mjs`).
-Across the six examples: 25 reproduced, 92 for a person to review, 10 unknown, no discrepancy.
+Across the six examples: 22 reproduced, 25 for a person to review, 10 unknown, no discrepancy.
 The rules were designed on these same documents, so these counts are development evidence, not a
 test. The prospective evaluation has not been run.
 
@@ -114,9 +114,12 @@ and compares its SHA-256 with the recorded one, so recorded results cannot be di
 different data or different readings. `tests/claim-check-page.test.mjs` performs the same rebuild
 in Node for every example.
 
-Six held-out articles are published as examples. For one of them (a 617-row table) Lean accepts
-the checks only a few per proof file, so the example shows four of its eleven selected readings and
-says so; the complete evidence bundle is in the core repository.
+Six held-out articles are published as examples. They show the readings proposed by
+a data-matching search and by the Gemini model. **Readings proposed by the Nemotron model are left
+out**, because its provider's trial terms do not clearly allow publishing them (core repository,
+`docs/integration/claimcheck/MODEL_OUTPUT_LICENSING.md`, L2(a)); each example says that readings are
+missing. The remaining readings were checked afresh with Lean 4.28.0 on 28 December 2026, so every
+example is one accepted proof file. The complete evidence bundles are in the core repository.
 
 The page also shows the held-out evaluation table (correct, wrong and abstained results per
 proposer, including the adversarial suite). Those numbers come from the core repository's frozen
