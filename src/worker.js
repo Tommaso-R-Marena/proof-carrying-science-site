@@ -1,3 +1,5 @@
+import {expireReservationsAtomically,reconcileExpiryArchive,cleanupExpiredAuth,cronOutboxReady,queueCronReminder as storeCronReminder,deliverCronMail} from './cron-recovery.mjs';
+import {runScheduledDuties} from './scheduled-duties.mjs';
 import {leanReadiness} from './lean-readiness.js';
 import {COUNTERMODEL_VERSION,publicCountermodelMissions,replayCountermodelSession} from "../public/countermodel-core.mjs";
 import {SEARCH_RESEARCH_CONSENT,SEARCH_RESEARCH_FORMAT,normalizeResearchSession} from '../public/search-research-core.mjs';
@@ -73,6 +75,8 @@ function json(data, status = 200, extraHeaders = {}) {
     headers: {
       "content-type": "application/json; charset=utf-8",
       "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+      "referrer-policy": "no-referrer",
       ...extraHeaders,
     },
   });
@@ -813,12 +817,13 @@ async function sendRelayMail(env, to, subject, text) {
   return { state: "sent", error: null, provider: "gmail_apps_script" };
 }
 
-async function sendResendMail(env, to, subject, text) {
+async function sendResendMail(env, to, subject, text, { idempotencyKey = null } = {}) {
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
       "authorization": `Bearer ${env.RESEND_API_KEY}`,
       "content-type": "application/json",
+      ...(idempotencyKey ? { "Idempotency-Key": idempotencyKey } : {}),
     },
     body: JSON.stringify({
       from: env.MAIL_FROM,
@@ -835,7 +840,7 @@ async function sendResendMail(env, to, subject, text) {
   return { state: "sent", error: null, provider: "resend" };
 }
 
-async function sendMail(env, to, subject, text) {
+async function sendMail(env, to, subject, text, { idempotencyKey = null } = {}) {
   if (!emailTransportConfigured(env)) {
     return { state: "disabled", error: "Transactional email transport is not configured." };
   }
@@ -844,7 +849,7 @@ async function sendMail(env, to, subject, text) {
       const relay = await sendRelayMail(env, to, subject, text);
       if (relay.state === "sent" || !resendConfigured(env)) return relay;
     }
-    if (resendConfigured(env)) return await sendResendMail(env, to, subject, text);
+    if (resendConfigured(env)) return await sendResendMail(env, to, subject, text, { idempotencyKey });
     return { state: "failed", error: "All configured email transports failed." };
   } catch (error) {
     return { state: "failed", error: String(error).slice(0, 500) };
@@ -1041,9 +1046,16 @@ async function publicTaskGraph(env) {
   };
 }
 
+// Migration 0026 adds the retry table. Until the owner applies it, a reminder is
+// sent straight away, as before, instead of waiting in an outbox nobody empties.
+async function queueCronReminder(env, item) {
+  return await cronOutboxReady(env) ? storeCronReminder(env, item)
+    : notify(env, { ...item, email: env.ADMIN_EMAIL || null });
+}
+
 async function remindPendingReviews(env) {
   const pending = await env.COMMONS_DB.prepare(
-    `SELECT r.id,r.task_id,r.requested_at,r.decision_due_at,t.title,u.display_name,u.email,u.level
+    `SELECT r.id,r.task_id,r.requested_at,r.decision_due_at,t.title
      FROM task_requests r
      JOIN tasks t ON t.id=r.task_id
      JOIN users u ON u.id=r.user_id
@@ -1052,7 +1064,7 @@ async function remindPendingReviews(env) {
      LIMIT 200`
   ).all();
   const pendingSkills = await env.COMMONS_DB.prepare(
-    `SELECT sk.user_id,sk.skill,sk.requested_at,sk.review_due_at,sk.source,u.display_name,u.email,u.level
+    `SELECT sk.user_id,sk.skill,sk.requested_at,sk.review_due_at
      FROM skills sk JOIN users u ON u.id=sk.user_id
      WHERE sk.status='pending'
      ORDER BY COALESCE(sk.review_due_at,sk.requested_at) ASC
@@ -1069,13 +1081,11 @@ async function remindPendingReviews(env) {
     const kind = (overdue ? "task_request_overdue_admin:" : "task_request_target_admin:") + row.id;
     const already = await env.COMMONS_DB.prepare("SELECT 1 AS ok FROM notifications WHERE kind=? LIMIT 1").bind(kind).first();
     if (already) continue;
-    await notify(env, {
+    await queueCronReminder(env,{
       kind,
-      email: env.ADMIN_EMAIL || null,
-      subject: (overdue ? "[PCS OVERDUE] Task request " : "[PCS 1-day target] Task request ") + row.task_id + " — " + row.display_name,
+      subject: (overdue ? "[PCS OVERDUE] Task request " : "[PCS 1-day target] Task request ") + row.task_id,
       body: [
-        row.display_name + " <" + row.email + "> is waiting for a decision on " + row.task_id + " — " + row.title + ".",
-        "Verified level: L" + row.level,
+        "A task application for " + row.task_id + " — " + row.title + " is awaiting an administrator decision.",
         "Requested: " + row.requested_at,
         "Hard decision deadline: " + row.decision_due_at,
         overdue ? "The 2-business-day review deadline has passed. Please approve or reject now." : "The 1-business-day response target has been reached. Please review before the hard 2-business-day deadline.",
@@ -1097,14 +1107,11 @@ async function remindPendingReviews(env) {
     const kind = (overdue ? "skill_review_overdue_admin:" : "skill_review_target_admin:") + subjectKey;
     const already = await env.COMMONS_DB.prepare("SELECT 1 AS ok FROM notifications WHERE kind=? LIMIT 1").bind(kind).first();
     if (already) continue;
-    await notify(env,{
+    await queueCronReminder(env,{
       kind,
-      email:env.ADMIN_EMAIL || null,
-      subject:(overdue ? "[PCS OVERDUE] Competency review " : "[PCS 1-day target] Competency review ") + row.skill + " — " + row.display_name,
+      subject:(overdue ? "[PCS OVERDUE] Competency review " : "[PCS 1-day target] Competency review ") + row.skill,
       body:[
-        row.display_name + " <" + row.email + "> is waiting for manual " + row.skill + " competency review.",
-        "Source: " + (row.source || "manual"),
-        "Verified level: L" + row.level,
+        "A manual " + row.skill + " competency review is awaiting an administrator decision.",
         "Requested: " + requestedAt,
         "Hard review deadline: " + hardIso,
         overdue ? "The 2-business-day review deadline has passed. Please decide now." : "The 1-business-day response target has been reached. Please review before the hard 2-business-day deadline.",
@@ -1117,6 +1124,13 @@ async function remindPendingReviews(env) {
 }
 
 async function expireStaleWork(env) {
+  // Atomic task transition, journal intent and durable notification intent.
+  return expireReservationsAtomically(env);
+}
+
+// The behaviour before migration 0026: change the task, send the email, write the
+// audit entry. Used only while the retry table is missing.
+async function expireStaleWorkDirect(env) {
   const now = nowIso();
   const stale = await env.COMMONS_DB.prepare(
     `SELECT r.id,r.user_id,u.email,u.email_verified,t.title,t.id AS task_id
@@ -1141,11 +1155,6 @@ async function expireStaleWork(env) {
     });
     await audit(env, null, "task_request_expired", "task_request", row.id, { task_id: row.task_id });
   }
-  await env.COMMONS_DB.prepare("UPDATE competency_evaluations SET status='expired' WHERE status='open' AND expires_at<=?").bind(now).run();
-  await env.COMMONS_DB.prepare("DELETE FROM sessions WHERE expires_at<=?").bind(now).run();
-  await env.COMMONS_DB.prepare("DELETE FROM admin_sessions WHERE expires_at<=?").bind(now).run();
-  await env.COMMONS_DB.prepare("DELETE FROM email_verification_tokens WHERE expires_at<=? OR used_at IS NOT NULL").bind(now).run();
-  await env.COMMONS_DB.prepare("DELETE FROM rate_limits WHERE window_start<?").bind(addDaysIso(now, -2)).run();
   return stale.results?.length || 0;
 }
 
@@ -4652,11 +4661,17 @@ export default {
   },
 
   async scheduled(_event, env, _ctx) {
-    try {
-      await expireStaleWork(env);
-      await remindPendingReviews(env);
-    } catch (error) {
-      console.error("PCS Commons scheduled cleanup failed",error);
-    }
+    const now=nowIso();
+    let outbox=false;
+    const duties=[
+      ['expire_stale_work', () => outbox ? expireStaleWork(env) : expireStaleWorkDirect(env)],
+      ['reconcile_expiry_archive', () => outbox ? reconcileExpiryArchive(env,archiveLeanEvent(env)) : 0],
+      ['cleanup_expired_auth', () => cleanupExpiredAuth(env,now,addDaysIso(now,-2))],
+      ['remind_pending_reviews', remindPendingReviews],
+      ['deliver_cron_mail', () => outbox ? deliverCronMail(env,sendMail,now) : 0],
+    ];
+    // If this lookup fails the database is unreachable, so nothing else should run.
+    await runScheduledDuties(env, [['check_outbox', async () => { outbox=await cronOutboxReady(env); }]]);
+    await runScheduledDuties(env, duties);
   },
 };

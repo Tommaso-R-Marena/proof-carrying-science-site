@@ -1,0 +1,36 @@
+# Reconciliation of the website pull requests open on 28 December 2026
+
+Prepared by Claude at the owner's request. **No independent person has reviewed it.** It records where
+each change came from; it is not proof that the code is correct.
+
+| Pull request | What happened |
+| --- | --- |
+| #162 Rogue Below on the Games page, Wrangler 4.177.0 | merged first, as `de5c242` |
+| #149 ClaimCheck page | merged; readings by the Nemotron model left out, the others re-checked with Lean 4.28.0 |
+| #150 Cloudflare baseline notes | merged; details about an access token removed |
+| #151, #152, #157 scheduled jobs and recoverable mail | merged; a fallback keeps mail working until migration 0026 is applied |
+| #153 security headers and caching | merged |
+| #155 source-review dossiers | merged; one obsolete workflow step removed |
+| #156 deployment provenance check | merged; details about an access token removed |
+| #158, #159, #161 action and Playwright updates | merged |
+| #160 Wrangler 4.169.0 | superseded by 4.177.0; its head is recorded, its change is not used |
+
+## What the check does
+
+`scripts/check_reconciled_prs.py` compares the committed tree with one retained source commit, named by
+its exact id and kept by the branch `archive/source-intake-20261228`. **Do not delete that branch.** (In
+November this was a tag; the tool used today could not push tags.) Every original pull
+request head and the retained commit of 5 November 2026 are ancestors of it. Added, missing or changed
+files fail the check, except the four integration files it lists. `public/` must equal the retained
+commit's `public/`; before, it had to equal an older `main`, so no page could change at all.
+
+`docs/reconciliation/OPEN_PRS_20261228.json` lists all heads, for both repositories. The earlier
+registry `OPEN_PRS.json` and its tag are kept unchanged.
+
+## What this does not change
+
+- **The database.** Migration `0026_cron_mail_outbox.sql` is in the repository but has not been applied.
+- **Required checks, rulesets, secrets and the Worker's settings.**
+
+This check is not a required one, and it fails for any later change until a new intake is recorded. That
+is how it was designed in November.
