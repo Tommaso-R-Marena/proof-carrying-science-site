@@ -22,6 +22,14 @@ D1 is available on Workers Free. As of October 2026, Cloudflare documents the fr
 
 The repository's `scripts/check_free_infrastructure.py` gate protects this posture. It permits exactly the reviewed `COMMONS_DB` D1 binding and rejects silent addition of other stateful Cloudflare products.
 
+## Separate game service: Rogue Below
+
+The Rogue Below game runs as its own Worker, `rogue-below`, with its own D1 database, `rogue-below-db` (US jurisdiction). It is deliberately not bound to the website Worker: it has no access to Commons accounts, secrets or `pcs-commons`, and the website has no access to its data. The site only links to it.
+
+It uses the same Workers Free account, so it shares the account's daily allowances (100,000 Worker requests, 100,000 D1 rows written and 5 million rows read). Its game files are static assets, which do not count against Worker requests. When an allowance runs out, requests fail until midnight UTC; nothing is billed. A set of six interviews uses about 8 requests and 12 row writes. Because the allowance is shared, a very busy day in the game could also pause account features on the website.
+
+The game stores study answers under a random code after explicit adult consent, and keeps no names, email addresses or internet addresses. Its request logs are off. See `public/privacy.html`.
+
 ## Account/data boundary
 
 The D1 database is a **coordination and authorization plane**, not the scientific data plane.

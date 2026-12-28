@@ -39,6 +39,9 @@ ALLOWED_EXTERNAL_HREFS = {
     "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/releases/download/pcs-files-v1.0.0/PCS-File-Checker-macos-arm64.zip",
     "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/releases/download/pcs-files-v1.0.0/PCS-File-Checker-macos-x64.zip",
     "https://github.com/Tommaso-R-Marena/proof-carrying-science-site/releases/download/pcs-files-v1.0.0/PCS-File-Checker-linux-x64.zip",
+    # Rogue Below: our own game on a separate Worker. Links only; the site loads nothing from it.
+    "https://rogue-below.marenatommaso.workers.dev/?from=pcs-games",
+    "https://rogue-below.marenatommaso.workers.dev/?from=pcs-home",
     "https://github.com/Tommaso-R-Marena/proof-carrying-science",
     "https://github.com/leanprover/lean4",
     "https://github.com/leanprover-community/mathlib4",
