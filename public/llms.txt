@@ -28,6 +28,7 @@ Canonical site: https://proof-carrying-science-site.marenatommaso.workers.dev/
 - Paper Demos (guided run-throughs on Palmer Penguins package replay, Countermodel Lab Lean 4.28 witnesses, Bridge Builder fresh kernel check; receipts under /paper-demos/; never scientific ACCEPT): /paper-demos.html
 - Evidence Atlas (curated real DOIs, journal pages, GitHub repos, RFC 8032, Zenodo supplements motivating PCS demos; bibliography is not Lean authority): /evidence-atlas.html
 - Safety Forge (break → repair → optimize a bounded synthetic agent shield; opt-in replays yield counterexample-search and sequential repair data; not Lean proof verification): /arena-safety-forge.html
+- Rogue Below (3D mystery and optional adult-only study of how people catch an AI that lies to them; interviews written by open language models instructed to lie or tell the truth; separate site; not evidence about any deployed AI system): https://rogue-below.marenatommaso.workers.dev/
 - ProofLab v2 (controlled next-investigation choices around real source-pinned PCS Lean theorem targets; server-reconstructed candidate/feasibility labels; no Lean kernel execution in the game): /prooflab.html
 - Proof Quest (beginner educational prerequisite-ordering game; no Lean proof authority; optional adult-only research donation): /arena-proof-quest.html
 - Research preview (bounded local browser calculations; not Lean proofs): /research-preview.html
