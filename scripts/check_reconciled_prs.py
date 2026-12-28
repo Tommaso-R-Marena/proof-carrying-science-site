@@ -14,7 +14,7 @@ REGISTRY_SHA256='3a5db962b888cfe12f381ef9d58d536f0b0657fefa0d332e4197c230db1f7c0
 # archive/source-intake-20261228-2: deleting or moving that branch makes this check fail. It contains the first
 # intake of that day (archive/source-intake-20261228). Each repository's copy of this file names its own intake only.
 INTAKES={
- 'proof-carrying-science-site':('19a27cdcf8982e0b15a6f1afc0ba0dedbd9d6c29','refs/remotes/origin/archive/source-intake-20261228-2'),
+ 'proof-carrying-science-site':('e4219e8ae2260c59101cd2b444f01ea4840dca72','refs/remotes/origin/archive/source-intake-20261228-3'),
 }
 # The intakes of 2026-11-05. Each is an ancestor of its successor, so every earlier original head stays retained.
 PREVIOUS_INTAKES={
