@@ -11,10 +11,10 @@ REGISTRY_SHA256='3a5db962b888cfe12f381ef9d58d536f0b0657fefa0d332e4197c230db1f7c0
 
 # Exact qualified source histories, retained independently of linear main history.
 # A mutable branch/tag name is not trusted in place of its exact object ID. This intake is kept by the branch
-# archive/source-intake-20261228: deleting or moving that branch makes this check fail. Each repository's copy of
-# this file names its own intake only.
+# archive/source-intake-20261228-2: deleting or moving that branch makes this check fail. It contains the first
+# intake of that day (archive/source-intake-20261228). Each repository's copy of this file names its own intake only.
 INTAKES={
- 'proof-carrying-science-site':('e6ac8b9216f5f9361640527191216b8a674b0bc6','refs/remotes/origin/archive/source-intake-20261228'),
+ 'proof-carrying-science-site':('19a27cdcf8982e0b15a6f1afc0ba0dedbd9d6c29','refs/remotes/origin/archive/source-intake-20261228-2'),
 }
 # The intakes of 2026-11-05. Each is an ancestor of its successor, so every earlier original head stays retained.
 PREVIOUS_INTAKES={
