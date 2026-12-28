@@ -1,8 +1,10 @@
 # PCS Cron recovery — qualification and production admission
 
 **Date:** 2026-11-13  
-**Status:** STAGED / NOT PRODUCTION-CLEARED  
-**Implementation:** draft PR #152, stacked on #151.  
+**Status:** code merged, switched off until migration 0026 is applied  
+**Implementation:** #151 and #152, combined on 2026-12-28.  
+**How it stays safe without the migration:** every scheduled run first checks whether the `cron_delivery_attempts` table exists. If it doesn't, expiry notices and admin reminders are sent directly, as before. Once the owner applies migration 0026, the same code uses the atomic outbox described below, with no new deployment. `scripts/test_local_cron_fallback.sh` runs the real Worker through both states.  
+**Still the owner's decision:** applying `migrations/0026_cron_mail_outbox.sql` to the live database (one new table and one index), after a backup and restore rehearsal with `scripts/cron_private_restore_preflight.py`.  
 **Targeted independent CI:** [Cron Recovery Qualification run 43490645766](https://github.com/Tommaso-R-Marena/proof-carrying-science-site/actions/runs/43490645766) — **58/58 tests passed** (28 Node tests; 12 isolated SQLite tests; 18 tests against the captured production schema), plus `node --check`, `wrangler deploy --dry-run`, and an actual local Wrangler `scheduled()` invocation with local D1 (success, intentional mail outage, synthetic expiry + hash-archive evidence, repeat-run idempotency, and injected DB failure). The job did **not** deploy.  
 **Unresolved source qualification:** [Open PR source reconciliation run 43387807628](https://github.com/Tommaso-R-Marena/proof-carrying-science-site/actions/runs/43387807628) failed because the pinned source-intake policy in `scripts/check_reconciled_prs.py` forbids changes to qualified non-control source bytes or file census. That is a genuine protected gate requiring independent owner-approved requalification, **not** a test to delete or waive.
 

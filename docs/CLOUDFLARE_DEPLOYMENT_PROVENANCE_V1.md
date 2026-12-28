@@ -61,7 +61,7 @@ Only read-only API metadata fields are required. **Do not include environmental 
 
 The actual read-only Cloudflare check on November 13, 2026 showed current deployment `df474f55-9740-47f4-83bc-d8a645a58481`, version `d76b61d6-b044-4fe3-92bf-0295c00de472` (v325, 100%), associated successful build `9cdd707c-6b78-4a17-a345-fa063a93391a`, and commit `e8136625c463b271364b36b2b8ae76f8777f1967`. The evidence supports only Cloudflare's own metadata association; it is not an independently signed artifact provenance attestation. Cloudflare and GitHub APIs, access controls and reports remain within the operational trust boundary.
 
-The unbounded **GPT API Token** is active, was reported as used before the audit, and has broad write permissions; its consumer may be Codex. The source of the earlier v321 out-of-band deploy remains unproven. **Do not revoke or rotate it before identifying its dependencies and testing replacement credentials.** Interactive administrator MFA is separately confirmed enabled.
+One broadly scoped account token should be replaced. Its details are not published here. The source of the earlier v321 out-of-band deploy remains unproven. **Identify the token's dependencies and test replacement credentials before revoking it.** Interactive administrator MFA is separately confirmed enabled.
 
 ## Route to production monitoring (requires separate approval)
 

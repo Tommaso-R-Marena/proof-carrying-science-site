@@ -1,5 +1,7 @@
 # Cloudflare infrastructure handoff — read-only baseline (2026-11-13)
 
+> **Dated snapshot.** This describes 2026-11-13. The site, its deployed version and its settings have changed since then.
+>
 > **Status:** Evidence-backed inventory and staged implementation plan. **No production changes, migrations, secrets reads, deployments, billing changes, resource creations, or policy approvals were performed.**
 >
 > **Owner gate:** Changes to protected source/qualification/authority policy, CI enforcement, production resources, access rights, credentials, or bills require separate owner review and explicit approval. This document **does not** confer such authority.
@@ -19,7 +21,7 @@ Snapshot from connected Cloudflare account API and GitHub connector on 2026-11-1
 | Scope | Observed state |
 | --- | --- |
 | Account | One account accessible through the connected session; one listed member with Super Administrator role. |
-| Account security | Listed user has `two_factor_authentication_enabled: false`; account `settings.enforce_twofactor: false`. **Urgent owner-operated remediation.** |
+| Account security | Two-factor sign-in was off when first checked and was turned on the same day (see below). |
 | Zones and custom domains | Account API listed zero zones and Worker-domain bindings. Do not assume zone WAF/DNS rules protect the `workers.dev` site. |
 | Worker scripts | `proof-carrying-science-site`, `pcs-core-ci-gate`, `pcs-core-ci-only`. The latter two show no scheduled triggers or bindings in their script settings. Do not delete without confirming purpose and traffic. |
 | PCS Worker | Built with Wrangler; static assets and Worker API; `compatibility_date: 2026-09-28`; observability/logs enabled, query-string redaction enabled, traces disabled. |
@@ -39,11 +41,9 @@ Snapshot from connected Cloudflare account API and GitHub connector on 2026-11-1
 
 After the initial audit, the account owner enabled two-factor authentication. An independent read-only `GET /accounts/{account_id}/members` confirmed `two_factor_authentication_enabled: true` for the sole listed administrator. This closes the originally observed missing-MFA finding, but does **not** reduce any existing API-token privileges or provide a substitute for credential rotation.
 
-### Supplemental independent token check (2026-11-13)
+### API tokens
 
-A second read-only Cloudflare call listed the account tokens and retrieved the metadata of the token named `GPT API Token` (ID prefix `3919b284`; full ID not included). It is **active**, has **no expiration**, has **no access condition**, and has **two broad policies with 289 and 96 permission groups** respectively. Last reported use was `2026-11-04T04:17:43Z`. This corroborates the handoff's **urgent token replacement** recommendation. It does not establish token leakage, who used the token, or attribution for an out-of-band deployment. The OAuth connector is separately authenticated; do not presume that revoking this account token will remove the connected agent's OAuth access.
-
-Before rotation: identify all consumers (especially builds), design purpose-specific credentials with resource-limited scopes and finite expiration, test the replacements, then revoke the old account token. Do not automatically alter unrelated projects or revoke shared build credentials.
+A separate read-only check recommended replacing one broadly scoped account token. Its details are not published here. Before rotating it: list everything that uses it (especially builds), create narrowly scoped replacements that expire, test them, then revoke the old token.
 
 ### Immediate security priorities
 

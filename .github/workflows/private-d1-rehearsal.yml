@@ -1,7 +1,7 @@
 name: PCS Private D1 Restore Rehearsal (synthetic only)
 on:
   pull_request:
-    branches: [feat/cron-atomic-outbox-recovery-2026-11-13, main]
+    branches: [main]
     paths:
       - 'scripts/cron_private_restore_preflight.py'
       - 'tests/test_cron_private_restore_preflight.py'

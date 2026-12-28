@@ -1,4 +1,4 @@
-import {expireReservationsAtomically,reconcileExpiryArchive,cleanupExpiredAuth,queueCronReminder,deliverCronMail} from './cron-recovery.mjs';
+import {expireReservationsAtomically,reconcileExpiryArchive,cleanupExpiredAuth,cronOutboxReady,queueCronReminder as storeCronReminder,deliverCronMail} from './cron-recovery.mjs';
 import {runScheduledDuties} from './scheduled-duties.mjs';
 import {leanReadiness} from './lean-readiness.js';
 import {COUNTERMODEL_VERSION,publicCountermodelMissions,replayCountermodelSession} from "../public/countermodel-core.mjs";
@@ -1046,6 +1046,13 @@ async function publicTaskGraph(env) {
   };
 }
 
+// Migration 0026 adds the retry table. Until the owner applies it, a reminder is
+// sent straight away, as before, instead of waiting in an outbox nobody empties.
+async function queueCronReminder(env, item) {
+  return await cronOutboxReady(env) ? storeCronReminder(env, item)
+    : notify(env, { ...item, email: env.ADMIN_EMAIL || null });
+}
+
 async function remindPendingReviews(env) {
   const pending = await env.COMMONS_DB.prepare(
     `SELECT r.id,r.task_id,r.requested_at,r.decision_due_at,t.title
@@ -1119,6 +1126,36 @@ async function remindPendingReviews(env) {
 async function expireStaleWork(env) {
   // Atomic task transition, journal intent and durable notification intent.
   return expireReservationsAtomically(env);
+}
+
+// The behaviour before migration 0026: change the task, send the email, write the
+// audit entry. Used only while the retry table is missing.
+async function expireStaleWorkDirect(env) {
+  const now = nowIso();
+  const stale = await env.COMMONS_DB.prepare(
+    `SELECT r.id,r.user_id,u.email,u.email_verified,t.title,t.id AS task_id
+     FROM task_requests r
+     JOIN tasks t ON t.id=r.task_id
+     JOIN users u ON u.id=r.user_id
+     WHERE r.status='approved' AND t.claim_mode!='open' AND (
+       (r.checkpoint_status='pending' AND r.checkpoint_due_at IS NOT NULL AND r.checkpoint_due_at<=? AND COALESCE(r.checkpoint_note,'')='')
+       OR (r.reservation_expires_at IS NOT NULL AND r.reservation_expires_at<=?)
+     )`
+  ).bind(now, now).all();
+  for (const row of stale.results || []) {
+    await env.COMMONS_DB.prepare(
+      "UPDATE task_requests SET status='expired', checkpoint_status=CASE WHEN checkpoint_status='pending' THEN 'missed' ELSE checkpoint_status END,reservation_key=NULL WHERE id=? AND status='approved'"
+    ).bind(row.id).run();
+    await notify(env, {
+      userId: row.user_id,
+      email: row.email_verified ? row.email : null,
+      kind: "task_expired",
+      subject: `PCS task released: ${row.task_id}`,
+      body: `Your reservation for ${row.task_id} — ${row.title} was released because the progress checkpoint or reservation deadline passed. This releases the work so another qualified contributor can take it. You may apply again later.\n`,
+    });
+    await audit(env, null, "task_request_expired", "task_request", row.id, { task_id: row.task_id });
+  }
+  return stale.results?.length || 0;
 }
 
 async function register(request, env) {
@@ -4625,12 +4662,16 @@ export default {
 
   async scheduled(_event, env, _ctx) {
     const now=nowIso();
-    await runScheduledDuties(env, [
-      ['expire_stale_work', expireStaleWork],
-      ['reconcile_expiry_archive', () => reconcileExpiryArchive(env,archiveLeanEvent(env))],
+    let outbox=false;
+    const duties=[
+      ['expire_stale_work', () => outbox ? expireStaleWork(env) : expireStaleWorkDirect(env)],
+      ['reconcile_expiry_archive', () => outbox ? reconcileExpiryArchive(env,archiveLeanEvent(env)) : 0],
       ['cleanup_expired_auth', () => cleanupExpiredAuth(env,now,addDaysIso(now,-2))],
       ['remind_pending_reviews', remindPendingReviews],
-      ['deliver_cron_mail', () => deliverCronMail(env,sendMail,now)],
-    ]);
+      ['deliver_cron_mail', () => outbox ? deliverCronMail(env,sendMail,now) : 0],
+    ];
+    // If this lookup fails the database is unreachable, so nothing else should run.
+    await runScheduledDuties(env, [['check_outbox', async () => { outbox=await cronOutboxReady(env); }]]);
+    await runScheduledDuties(env, duties);
   },
 };

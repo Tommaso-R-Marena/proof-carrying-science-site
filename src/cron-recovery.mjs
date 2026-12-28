@@ -23,6 +23,12 @@ export const CRON_SQL = Object.freeze({
   completeMail: "UPDATE cron_delivery_attempts SET lease_id=NULL,lease_until=NULL,next_attempt_at=?,delivered_at=?,last_error_class=?,updated_at=? WHERE notification_id=? AND lease_id=?",
 });
 
+/** Whether migration 0026 (the retry table) has been applied to this database. */
+export async function cronOutboxReady(env) {
+  const row=await env.COMMONS_DB.prepare("SELECT 1 AS ok FROM sqlite_master WHERE type='table' AND name='cron_delivery_attempts'").first();
+  return Number(row?.ok)===1;
+}
+
 function errorType(error) {
   return ['Error','TypeError','RangeError','SyntaxError','ReferenceError','AggregateError'].includes(error?.name) ? error.name : 'Error';
 }
