@@ -112,6 +112,13 @@ export const PAGE_HELP = Object.freeze({
     "scope": "The page calculates in your browser and that preview is not a proof. Recorded examples show earlier results of the real Lean proof checker. No result here judges whether the science is right.",
     "kind": "local claim tool"
   },
+  "paper-check.html": {
+    "title": "Can these numbers be right?",
+    "purpose": "Paste text from a paper, or open a PDF, and see which printed numbers can’t be right or don’t match each other.",
+    "first_step": "Read the marked example, then choose “Check my own text” and paste a paragraph.",
+    "scope": "“Can’t be right” is a whole-number fact with a proof you can check elsewhere. “Doesn’t match” is a recalculation. A mark is a question for the authors, and no marks doesn’t mean the paper is right.",
+    "kind": "local paper tool"
+  },
   "claim-review.html": {
     "title": "Follow the evidence behind a claim.",
     "purpose": "Open a PCS translation plan to see which supporting checks are complete and which questions remain open. The file stays on your device.",

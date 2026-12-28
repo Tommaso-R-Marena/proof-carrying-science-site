@@ -42,6 +42,12 @@ ALLOWED_EXTERNAL_HREFS = {
     # Rogue Below: our own game on a separate Worker. Links only; the site loads nothing from it.
     "https://rogue-below.marenatommaso.workers.dev/?from=pcs-games",
     "https://rogue-below.marenatommaso.workers.dev/?from=pcs-home",
+    # Paper Check: Lean's own online checker, and the open projects the page builds on. Links only.
+    "https://live.lean-lang.org/",
+    "https://github.com/nadeaujonny/paper-checks",
+    "https://github.com/lhdjung/scrutiny",
+    "https://github.com/jstat/jstat",
+    "https://github.com/mozilla/pdf.js",
     "https://github.com/Tommaso-R-Marena/proof-carrying-science",
     "https://github.com/leanprover/lean4",
     "https://github.com/leanprover-community/mathlib4",

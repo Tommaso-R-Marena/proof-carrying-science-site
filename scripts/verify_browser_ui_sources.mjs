@@ -5,7 +5,7 @@ import fs from 'node:fs';import crypto from 'node:crypto';import path from 'node
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 const load=p=>JSON.parse(fs.readFileSync(path.join(root,p),'utf8'));
-const READING_HELP_SUCCESSOR_SHA256='1dca5005603364f96b5f8134edfbb3ae71077a2dd8c0509b0c3e8f95b95136e4';
+const READING_HELP_SUCCESSOR_SHA256='8026169111fc41f04fe70ee5e2b126bbad2b6d2acd9aac9eddf22bb9cf075b6d';
 const normalized=p=>p.startsWith('public/')||p.startsWith('scripts/')?p:'public/'+p;
 export function verifyBrowserUISources(historicalPath){
  const manifest=load('docs/evidence/site-clarity-v1/browser-qualifications.json');
@@ -27,14 +27,17 @@ export function verifyBrowserUISources(historicalPath){
  }
  // Reading-help pins.  The v1 pins stay in the historical manifest above.  One reviewed successor,
  // fixed here by digest, may supersede them; it names its predecessor and may differ from it only in
- // the help registry (docs/evidence/site-clarity-v2: added pages only, fresh all-page browser run).
- const successorPath='docs/evidence/site-clarity-v2/reading-help-requalification.json';
+ // the help registry (docs/evidence/site-clarity-v3: added pages only, fresh all-page browser run).
+ // It also names the successor before it (site-clarity-v2), which must stay as it was.
+ const successorPath='docs/evidence/site-clarity-v3/reading-help-requalification.json';
  const successorRaw=fs.readFileSync(path.join(root,successorPath));
  assert.equal(sha(successorRaw),READING_HELP_SUCCESSOR_SHA256,'Unreviewed reading-help successor');
  const successor=JSON.parse(successorRaw);
- assert.equal(successor.format,'pcs-reading-help-requalification-v2');assert.equal(successor.scientific_acceptance,false);
+ assert.equal(successor.format,'pcs-reading-help-requalification-v3');assert.equal(successor.scientific_acceptance,false);
  assert.equal(sha(fs.readFileSync(path.join(root,successor.predecessor.path))),successor.predecessor.sha256,'Historical qualification record changed');
  assert.equal(successor.predecessor.path,'docs/evidence/site-clarity-v1/browser-qualifications.json');
+ assert.equal(successor.previous_successor.path,'docs/evidence/site-clarity-v2/reading-help-requalification.json');
+ assert.equal(sha(fs.readFileSync(path.join(root,successor.previous_successor.path))),successor.previous_successor.sha256,'Previous reading-help successor changed');
  assert.deepEqual(successor.previous_reading_help_sources,manifest.reading_help_sources,'Successor misstates the predecessor pins');
  assert.deepEqual(Object.keys(successor.reading_help_sources).sort(),Object.keys(manifest.reading_help_sources).sort(),'Reading help source coverage changed');
  for(const [name,digest] of Object.entries(successor.reading_help_sources)){
