@@ -1,0 +1,145 @@
+{
+ "format": "pcs-paper-check-real-papers-v1",
+ "date": "2026-12-28",
+ "source": "PubMed Central open-access subset (NCBI E-utilities), random samples of 200 articles for each of 4 journal groups per set; tables, formulas and references outside the article body were left out",
+ "engine_sha256": "106ca22a68f25e28aba96c8c5d3aa45673606b1f079c07f88653cc5e3ea35e90",
+ "third_set_first_run": {
+  "numbers_checked": 3765,
+  "articles_with_checked_numbers": 345,
+  "marked_cannot_be_right_or_does_not_match": 36,
+  "read_in_context_by": "Claude, not a person",
+  "real_disagreements": 32,
+  "wrong_marks": 4,
+  "averages_marked_under_the_whole_number_assumption": 1
+ },
+ "sets": {
+  "tuning_1": {
+   "articles": 800,
+   "with_checked_numbers": 274,
+   "by_kind": {
+    "count": {
+     "fits": 243,
+     "unsure": 0,
+     "mismatch": 0,
+     "impossible": 5
+    },
+    "interval": {
+     "fits": 394,
+     "unsure": 0,
+     "mismatch": 0,
+     "impossible": 0
+    },
+    "share": {
+     "fits": 6,
+     "unsure": 0,
+     "mismatch": 0,
+     "impossible": 0
+    },
+    "average": {
+     "fits": 35,
+     "unsure": 0,
+     "mismatch": 0,
+     "impossible": 4
+    },
+    "spread": {
+     "fits": 20,
+     "unsure": 0,
+     "mismatch": 0,
+     "impossible": 0
+    },
+    "test": {
+     "fits": 1313,
+     "unsure": 60,
+     "mismatch": 10,
+     "impossible": 0
+    }
+   }
+  },
+  "tuning_2": {
+   "articles": 800,
+   "with_checked_numbers": 278,
+   "by_kind": {
+    "test": {
+     "fits": 866,
+     "unsure": 64,
+     "mismatch": 11,
+     "impossible": 0
+    },
+    "count": {
+     "fits": 840,
+     "unsure": 23,
+     "mismatch": 0,
+     "impossible": 12
+    },
+    "average": {
+     "fits": 20,
+     "unsure": 0,
+     "mismatch": 0,
+     "impossible": 1
+    },
+    "interval": {
+     "fits": 372,
+     "unsure": 0,
+     "mismatch": 0,
+     "impossible": 0
+    },
+    "share": {
+     "fits": 4,
+     "unsure": 1,
+     "mismatch": 0,
+     "impossible": 0
+    },
+    "spread": {
+     "fits": 12,
+     "unsure": 0,
+     "mismatch": 0,
+     "impossible": 1
+    }
+   }
+  },
+  "third_set_after_fixes": {
+   "articles": 800,
+   "with_checked_numbers": 351,
+   "by_kind": {
+    "test": {
+     "fits": 2701,
+     "unsure": 188,
+     "mismatch": 31,
+     "impossible": 0
+    },
+    "average": {
+     "fits": 51,
+     "unsure": 0,
+     "mismatch": 0,
+     "impossible": 1
+    },
+    "spread": {
+     "fits": 16,
+     "unsure": 0,
+     "mismatch": 0,
+     "impossible": 0
+    },
+    "interval": {
+     "fits": 522,
+     "unsure": 0,
+     "mismatch": 0,
+     "impossible": 0
+    },
+    "count": {
+     "fits": 272,
+     "unsure": 7,
+     "mismatch": 0,
+     "impossible": 2
+    },
+    "share": {
+     "fits": 9,
+     "unsure": 0,
+     "mismatch": 0,
+     "impossible": 0
+    }
+   }
+  }
+ },
+ "articles_named": false,
+ "human_review": false
+}

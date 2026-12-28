@@ -60,6 +60,7 @@ AI assistance is permitted, but higher-trust submissions require disclosure, ind
 
 - [Check my files](https://proof-carrying-science-site.marenatommaso.workers.dev/check-my-files.html): local CSV ID overlap, saved workflows, private replay and a bundled Lean checker.
 
+- [Check a paper](https://proof-carrying-science-site.marenatommaso.workers.dev/paper-check.html): paste text or open a PDF; finds averages, standard deviations, percentages, p-values and 95% ranges that cannot be right or that disagree with each other. Runs in the browser. Whole-number findings come with a Lean proof to check elsewhere; p-values and ranges are recalculated, not proved. A mark is a question for the authors, not a verdict.
 - [Check a number in a paper](https://proof-carrying-science-site.marenatommaso.workers.dev/claim-check.html): recompute a printed statistic from a CSV table; browser preview plus recorded Lean kernel results; arithmetic, source link and scientific interpretation reported separately.
 - [What changed?](https://proof-carrying-science-site.marenatommaso.workers.dev/review-changes.html): private added/removed/edited export review; original CSV grammar and conservation rules proved in Lean.
 - [Optional workflow study](https://proof-carrying-science-site.marenatommaso.workers.dev/usability-study.html): consent-based local task records; automated records are excluded from human claims.

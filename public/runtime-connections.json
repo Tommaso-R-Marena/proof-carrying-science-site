@@ -171,6 +171,16 @@
       "scope": "The page recomputes a statistic from CSV bytes with exact browser arithmetic and writes the Lean obligation for the user to check locally. That preview is not a proof. Published examples display recorded results of the real Lean 4.28.0 kernel after the page rebuilds the obligation bytes; nothing is re-proved in the browser, no model is called, and no result assesses scientific validity."
     },
     {
+      "page": "paper-check.html",
+      "kind": "local paper tool",
+      "execution": "browser-finite-or-structural-checker",
+      "entrypoints": [
+        "paper-check.mjs",
+        "page-help.mjs"
+      ],
+      "scope": "The page reads pasted text or a PDF in the browser, checks whole-number facts with exact arithmetic and recalculates p-values and 95% ranges. It writes a Lean 4 proof of each whole-number finding for the user to check in Lean elsewhere; the page itself runs no Lean and calls no model. No result judges the paper or its authors."
+    },
+    {
       "page": "claim-invalidation-v1.html",
       "kind": "research task",
       "execution": "website-service-or-opt-in-study",

@@ -14,6 +14,7 @@ on:
       - 'scripts/browser_claim_check.cjs'
       - 'scripts/check_reading_help_successor.mjs'
       - 'docs/evidence/site-clarity-v2/**'
+      - 'docs/evidence/site-clarity-v3/**'
       - 'package*.json'
       - '.github/workflows/claim-check.yml'
   workflow_dispatch:

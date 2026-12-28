@@ -18,8 +18,8 @@ each change came from; it is not proof that the code is correct.
 ## What the check does
 
 `scripts/check_reconciled_prs.py` compares the committed tree with one retained source commit, named by
-its exact id and kept by the branch `archive/source-intake-20261228-2`, which contains the first one,
-`archive/source-intake-20261228`. **Do not delete either branch.** (In
+its exact id and kept by the branch `archive/source-intake-20261228-3`, which contains the two before it,
+`archive/source-intake-20261228-2` and `archive/source-intake-20261228`. **Do not delete these branches.** (In
 November this was a tag; the tool used today could not push tags.) Every original pull
 request head and the retained commit of 5 November 2026 are ancestors of it. Added, missing or changed
 files fail the check, except the four integration files it lists. `public/` must equal the retained
@@ -50,3 +50,21 @@ The first change after the reconciliation was made the same day, so the retained
 - The privacy page says what the Rogue Below game's new person check does.
 
 The live database was not changed.
+
+## Third intake, the same day
+
+The owner asked for a first simple product with a demo that is easy to understand. This change adds it: the
+page Paper Check (`public/paper-check.html`), described in `docs/PAPER_CHECK_V1.md`. Shared files that
+changed with it:
+
+- The home page's first button now opens Paper Check. The three earlier choices stay.
+- The help registry has one new entry. `docs/evidence/site-clarity-v3/` records a fresh browser run over all
+  pages; the pinned digest in `scripts/verify_browser_ui_sources.mjs` names that record, which keeps the two
+  before it unchanged. The owner had said that Claude may approve changes; no person has reviewed the exact
+  bytes.
+- `scripts/check_site.py` allows five more links: Lean's online checker and the four open projects used.
+- `public/vendor/pdfjs-6.5.438/` holds PDF.js, unchanged. It is loaded only when someone opens a PDF.
+- The main gate runs the new tests, has Lean check the generated proofs, and walks through the page in a
+  browser.
+
+The Worker, its settings and the live database were not changed.

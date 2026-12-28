@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check a paper · PCS</title>
+<meta name="description" content="Paste a paragraph from a scientific paper and see which numbers can’t be right, why, and a proof anyone can check. Free, no account, and nothing leaves your device.">
+<link rel="canonical" href="https://proof-carrying-science-site.marenatommaso.workers.dev/paper-check.html"><link rel="icon" href="logo-mark.svg" type="image/svg+xml">
+<meta property="og:title" content="Can these numbers be right?"><meta property="og:description" content="Paste a paragraph from a paper. See which numbers can’t be right, why, and a proof anyone can check."><meta property="og:type" content="website"><meta property="og:url" content="https://proof-carrying-science-site.marenatommaso.workers.dev/paper-check.html"><meta property="og:image" content="https://proof-carrying-science-site.marenatommaso.workers.dev/logo-mark.svg">
+<link rel="stylesheet" href="paper-check.css"><link rel="stylesheet" href="page-help.css"><script type="module" src="paper-check.mjs"></script></head>
+<body><a class="skip" href="#main">Skip to the checker</a>
+<header><a href="/" class="brand"><img src="logo-mark.svg" alt="" width="30" height="30"><span>PCS</span></a><nav aria-label="Primary"><a href="claim-check.html">Check against data</a><a href="check-my-files.html">Check my files</a></nav></header>
+<main id="main" tabindex="-1">
+<section class="intro">
+<h1>Can these numbers be right?</h1>
+<p>Paste a paragraph from a scientific paper. See which numbers can’t be right, why, and a proof anyone can check.</p>
+<div class="actions"><button id="own" class="primary" type="button">Check my own text</button><label class="button" for="file">Open a PDF<input id="file" type="file" accept=".pdf,.txt,application/pdf,text/plain"></label></div>
+<p class="quiet">Free. No account. Your text stays on this device.</p>
+</section>
+
+<section id="editor" class="editor" hidden aria-labelledby="editorTitle">
+<h2 id="editorTitle">Paste your text</h2>
+<label class="quiet" for="text">The results or methods section works best. Checking starts as you type.</label>
+<textarea id="text" rows="5" spellcheck="false" autocomplete="off"></textarea>
+<p class="quiet" id="tryLine">Or tap one to try it:</p>
+<div class="chips" id="chips"></div>
+<button id="back" type="button" class="link">Back to the example</button>
+</section>
+
+<p id="status" class="status" role="status" aria-live="polite"></p>
+
+<h2 id="summary" class="summary">Checking…</h2><p id="summaryNote" class="quiet"></p>
+<section id="paper" class="paper" aria-labelledby="paperLabel">
+<p id="paperLabel" class="paper-label">Invented example, with mistakes planted in it</p>
+<div id="excerpt" class="excerpt"></div>
+<p class="legend"><span class="key bad">can’t be right</span><span class="key off">doesn’t match</span><span class="key look">worth a look</span><span class="key fine">fits</span></p>
+</section>
+
+<section aria-label="Why each number is marked"><div id="findings" class="findings"></div>
+<details id="fine" class="more" hidden><summary id="fineTitle"></summary><ul id="fineList"></ul></details></section>
+
+<section id="proof" class="proof" aria-labelledby="proofTitle" hidden>
+<h2 id="proofTitle">Don’t take our word for it</h2>
+<p>The “can’t be right” results come with a proof. <strong>Lean</strong> is a free proof checker that mathematicians use. It knows nothing about us, and it reads the whole proof again from the start.</p>
+<ol><li>Open the proof in Lean’s own website.</li><li>Wait for it to load. This often takes less than half a minute.</li><li>Look at “All Messages” there. <strong id="proofCount">ⓘ 3</strong> means that Lean accepts every proof. A red ⊗ means that it refused one.</li></ol>
+<div class="actions"><a id="leanAll" class="button primary" href="https://live.lean-lang.org/" target="_blank" rel="noopener noreferrer">Check the proof in Lean</a><button id="saveLean" type="button">Save the proof</button><button id="copy" type="button">Copy the findings</button></div>
+<p class="quiet">Opening Lean sends it the numbers in the proof, not your text.</p>
+</section>
+
+<section class="limits" aria-labelledby="limitsTitle"><h2 id="limitsTitle">What a mark means, and what it doesn’t</h2>
+<ul>
+<li>A mark is a question for the authors, not a verdict on them. The cause can be a typing mistake, a missing person in the count, or a method the text doesn’t mention.</li>
+<li>“Can’t be right” is a fact about whole numbers. For averages it only holds if each score was a whole number, so the page asks you.</li>
+<li>“Doesn’t match” means the paper’s own numbers disagree when worked out again.</li>
+<li>No marks doesn’t mean the paper is right. The page reads only the kinds of numbers listed below, and it can miss numbers in tables and pictures.</li>
+</ul>
+<details class="more"><summary>The six things it checks</summary><dl>
+<dt>An average and its group size</dt><dd><code>n = 28, M = 3.48</code> The scores of 28 people add up to a whole number, so only some averages can happen. This is the GRIM test by Nick Brown and James Heathers.</dd>
+<dt>A spread and its average</dt><dd><code>n = 20, M = 4.15, SD = 1.16</code> The same idea for the standard deviation: the GRIMMER test by Jordan Anaya, in the exact form by Aurélien Allard.</dd>
+<dt>A count and its percentage</dt><dd><code>13/20 (62%)</code> or <code>Of 120 patients, 45 (37.5%) were women</code></dd>
+<dt>A percentage of a group</dt><dd><code>45% of the 28 participants</code></dd>
+<dt>A p-value and its test</dt><dd><code>t(46) = 1.91, p = .006</code> Also F, r, z and chi-square. The statcheck project by Michèle Nuijten and Sacha Epskamp made this check well known.</dd>
+<dt>A range and its p-value</dt><dd><code>OR = 1.20, 95% CI 0.80–1.80, p = .01</code></dd>
+</dl></details>
+<details class="more" id="tested"><summary>How we tested it</summary><p>We tuned the rules on 1,600 open-access papers, then ran them once on 800 papers they had never seen. In those it checked 3,765 numbers and marked 36 as “can’t be right” or “doesn’t match”. Claude, an AI, read each one in its sentence: 32 were real disagreements between printed numbers, and 4 were wrong marks, whose causes we then fixed. No person has reviewed them yet.</p><p>Averages of several questions often look impossible until you say how many questions there were. That is why the page asks.</p><p>We also had Lean check 396 proofs made from random numbers. It accepted all of them, and it refuses the same proofs when a number is changed to one that can happen.</p></details>
+<details class="more"><summary>Built on open work</summary><p>The rules for finding results in text come from <a href="https://github.com/nadeaujonny/paper-checks" target="_blank" rel="noopener noreferrer">paper-checks</a> by Jonny Nadeau. The exact rules for averages and spreads follow <a href="https://github.com/lhdjung/scrutiny" target="_blank" rel="noopener noreferrer">scrutiny</a>. The probability functions follow <a href="https://github.com/jstat/jstat" target="_blank" rel="noopener noreferrer">jStat</a>. PDFs are read with <a href="https://github.com/mozilla/pdf.js" target="_blank" rel="noopener noreferrer">PDF.js</a> by Mozilla. All are free to reuse, and <a href="paper-check-licenses.txt">their licences are here</a>.</p></details>
+</section>
+<noscript><p>This page needs JavaScript, because the checking happens on your device.</p></noscript>
+</main>
+<footer><a href="https://proof-carrying-science-site.marenatommaso.workers.dev/trust.html">What a check means</a><a href="mailto:marenatommaso@gmail.com">marenatommaso@gmail.com</a></footer>
+<script type="module" src="page-help.mjs"></script></body></html>

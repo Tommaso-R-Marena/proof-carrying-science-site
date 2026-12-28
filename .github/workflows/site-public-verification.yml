@@ -90,6 +90,13 @@ jobs:
           source scripts/activate_lean_428.sh
           node scripts/verify_countermodel_lean.mjs | tee countermodel-lean-results.log
           test "$(grep -c '^LEAN_KERNEL_VERIFIED' countermodel-lean-results.log)" -eq 7
+      - name: Check the proofs that Paper Check writes, and that false ones are refused, with actual Lean
+        run: |
+          set -euo pipefail
+          source scripts/activate_lean_428.sh
+          node scripts/verify_paper_check_lean.mjs | tee paper-check-lean-results.log
+          test "$(grep -c '^LEAN_KERNEL_VERIFIED' paper-check-lean-results.log)" -eq 5
+          test "$(grep -c '^LEAN_REFUSED_FALSE_CLAIM' paper-check-lean-results.log)" -eq 3
       - name: Build and exhaustively compare the proved general finite evaluator
         run: |
           set -euo pipefail
@@ -130,6 +137,7 @@ jobs:
           PY
           npm run test:browser
           PCS_BEGINNER_OUTPUT="$PWD/browser-beginner-results" npm run test:browser:beginner
+          PCS_PAPER_CHECK_OUTPUT="$PWD/browser-paper-check" npm run test:browser:paper-check
           PCS_USABILITY_OUTPUT="$PWD/browser-usability-results.json" npm run test:browser:usability
           PCS_SITE_CLARITY_OUTPUT="$PWD/browser-site-clarity" npm run test:browser:site-clarity
           PCS_PURPOSE_OUTPUT="$PWD/browser-clear-purpose" npm run test:browser:clear-purpose

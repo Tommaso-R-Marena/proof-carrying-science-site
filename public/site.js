@@ -79,6 +79,7 @@
     addLink(links, "review-changes.html", "What changed?");
     addMenu("Try PCS", [
       {heading:"SEE IT IN ACTION",links:[
+        ["paper-check.html","Check a paper · which numbers can’t be right"],
         ["live-demo.html","Break a claim · live checks and evidence"],
         ["experience.html","What PCS does · your first investigation"],
         ["research-preview.html","Run a small check"],
@@ -164,6 +165,7 @@
   // Browse the actual site map without sending a search query to any server.
   // An offline-first command palette works on desktop, keyboard and mobile.
   const siteShortcuts=[
+    ["Check a paper","paper-check.html","Paste text or open a PDF and see which numbers can’t be right","Use PCS"],
     ["What changed?","review-changes.html","Compare recurring exports with rules and original-file Lean checks","Use PCS"],
     ["Try the workflows","usability-study.html","Optional private newcomer task study; no human results asserted","Use PCS"],
     ["Check my files","check-my-files.html","Find shared IDs in your own CSV exports and save a reusable check","Use PCS"],
@@ -306,6 +308,7 @@
     "review-changes.html":["Use PCS","What changed?"],
     "usability-study.html":["Use PCS","Try the workflows"],
     "check-my-files.html":["Use PCS","Check my files"],
+    "paper-check.html":["Use PCS","Check a paper"],
     "experience.html":["Start here"],
     "arena.html":["Play Arena"],"arena-proof-quest.html":["Play Arena","Proof Quest"],
     "assurance-fold.html":["Play Arena","Assurance Fold"],
