@@ -160,8 +160,13 @@ class SchemaRecoveryTests(unittest.TestCase):
 
     def test_historical_effect_review_never_executes_source_migrations(self):
         report = analyze_historical_migrations(ROOT / 'migrations', set(PRIOR['recorded_migrations']))
-        self.assertEqual(len(report), 25)
-        self.assertEqual(sum(not r['recorded_in_prior_observed_ledger'] for r in report), 23)
+        # 25 historical migrations, plus 0026: pending, additive and without data effects.
+        self.assertEqual(len(report), 26)
+        self.assertEqual(sum(not r['recorded_in_prior_observed_ledger'] for r in report), 24)
+        pending = report[-1]
+        self.assertEqual(pending[next(k for k in ('migration', 'name') if k in pending)], '0026_cron_mail_outbox.sql')
+        self.assertFalse(pending['recorded_in_prior_observed_ledger'])
+        self.assertEqual(pending['data_effects'], [])
         self.assertTrue(all(not r['historical_sql_executed_by_this_tool'] for r in report))
         affected = {e['table'] for migration in report for e in migration['data_effects']}
         self.assertIn('tasks', affected)
