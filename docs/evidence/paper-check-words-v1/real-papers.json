@@ -1,0 +1,45 @@
+{
+ "format": "pcs-paper-check-words-v1",
+ "date": "2026-12-29",
+ "checker": "public/paper-check-words.mjs",
+ "checker_sha256": "583577f097fea44a71157cc91e81e3d89782c88440ca48897d8ebf7f4409b053",
+ "source": "PubMed Central open-access articles, random samples; body and abstract text only, one sentence at a time",
+ "building_sets": {
+  "note": "used to write and correct the rules",
+  "articles": [
+   28141,
+   8996
+  ]
+ },
+ "final_test": {
+  "articles": 19999,
+  "sentences_with_a_p_value": 143793,
+  "claims_tied_to_an_exact_p_value": 31644,
+  "marked": 88,
+  "read_in_context_by": "Claude, not a person",
+  "real_clashes": 46,
+  "wrong_marks": 39,
+  "unclear": 3,
+  "real_per_1000_claims": 1.45,
+  "interval_95": [
+   1.04,
+   1.91
+  ]
+ },
+ "earlier_versions_on_unseen_articles": [
+  {
+   "articles": 22415,
+   "claims": 42367,
+   "marked": 121,
+   "real": 43
+  },
+  {
+   "articles": 8996,
+   "claims": 15046,
+   "marked": 33,
+   "real": 13
+  }
+ ],
+ "label": "worth a look, never a mismatch, because about half of the marks are wrong readings",
+ "articles_named": false
+}

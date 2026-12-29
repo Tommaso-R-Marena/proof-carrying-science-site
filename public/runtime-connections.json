@@ -178,7 +178,7 @@
         "paper-check.mjs",
         "page-help.mjs"
       ],
-      "scope": "The page reads pasted text or a PDF in the browser, checks whole-number facts with exact arithmetic and recalculates p-values and 95% ranges. It writes a Lean 4 proof of each whole-number finding for the user to check in Lean elsewhere; the page itself runs no Lean and calls no model. No result judges the paper or its authors."
+      "scope": "The page reads pasted text or a PDF in the browser, checks whole-number facts with exact arithmetic, recalculates p-values and 95% ranges, and compares a sentence with its p-value. It writes a Lean 4 proof of each whole-number finding for the user to check in Lean elsewhere; the page itself runs no Lean and calls no model. No result judges the paper or its authors."
     },
     {
       "page": "claim-invalidation-v1.html",
