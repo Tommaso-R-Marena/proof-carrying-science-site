@@ -11,7 +11,7 @@ App group (n = 28): average stress 3.48, SD = 1.21. Waiting group (n = 20): aver
 
 In the waiting group, 13 of 20 (62%) passed the exam. App users were more likely to pass, OR = 1.20, 95% CI 0.80–1.80, p = .01.`,
 };
-export const SAMPLES = ['17/35 (47%) agreed', 'The group (n = 25) had an average score of 4.31', 't(28) = 2.20, p = .36', '45% of the 28 participants', 'HR = 0.85, 95% CI 0.60–1.20, p = .002'];
+export const SAMPLES = ['17/35 (47%) agreed', 'The group (n = 25) had an average score of 4.31', 't(28) = 2.20, p = .36', '45% of the 28 participants', 'HR = 0.85, 95% CI 0.60–1.20, p = .002', 'The groups differed significantly (p = 0.155).'];
 
 const BADGE = { impossible: 'Can’t be right', mismatch: 'Doesn’t match', unsure: 'Worth a look' };
 const ORDER = { impossible: 0, mismatch: 1, unsure: 2 };
@@ -170,7 +170,7 @@ function marked(text, from, to, results) {
 }
 
 function drawText(results) {
-  const box = $('excerpt'), text = state.text, shown = results.filter((r) => r.verdict !== 'skip');
+  const box = $('excerpt'), text = state.text, shown = results.filter((r) => r.verdict !== 'skip' && !(r.verdict === 'fits' && results.some((o) => o.verdict in BADGE && o.at < r.end && o.end > r.at)));
   box.replaceChildren();
   if (state.title) box.append(el('h3', {}, state.title));
   if (text.length <= LONG) {
@@ -218,7 +218,7 @@ function run(keepOpen) {
   $('summaryNote').textContent = wrong && tally.unsure ? `${plural(tally.unsure, 'more is', 'more are')} worth a look. Tap a mark to see why.` : wrong ? 'Tap a mark to see why.' : '';
   const box = $('findings');
   box.replaceChildren(...marks.map((r, i) => card(r, keepOpen ? r.id === keepOpen || r.averageId === keepOpen : i === 0 && state.example)));
-  if (state.text.trim() && !tally.checked) box.append(el('div', { className: 'nothing' }, el('p', {}, 'We look for numbers written like this:'), el('p', {}, el('code', {}, 'n = 28, M = 3.48, SD = 1.21')), el('p', {}, el('code', {}, '17/35 (47%)')), el('p', {}, el('code', {}, 't(46) = 1.91, p = .006')), el('p', {}, el('code', {}, 'OR = 1.20, 95% CI 0.80–1.80, p = .01'))));
+  if (state.text.trim() && !tally.checked) box.append(el('div', { className: 'nothing' }, el('p', {}, 'We look for numbers written like this:'), el('p', {}, el('code', {}, 'n = 28, M = 3.48, SD = 1.21')), el('p', {}, el('code', {}, '17/35 (47%)')), el('p', {}, el('code', {}, 't(46) = 1.91, p = .006')), el('p', {}, el('code', {}, 'OR = 1.20, 95% CI 0.80–1.80, p = .01')), el('p', {}, el('code', {}, 'did not differ significantly (p = .42)'))));
   const good = results.filter((r) => r.verdict === 'fits' && !marks.includes(r));
   $('fine').hidden = !good.length;
   $('fineTitle').textContent = `${plural(good.length, 'number fits', 'numbers fit')}`;

@@ -10,7 +10,9 @@
 // Allard, 2018). Checking p-values against their own test results was made popular by statcheck
 // (Nuijten and Epskamp). No statcheck code is used here.
 
-export const VERSION = '1.0.0';
+import { claimsIn, levelOf } from './paper-check-words.mjs';
+
+export const VERSION = '1.1.0';
 export const MAX_CHARS = 2_000_000;
 
 // ---------- exact numbers ----------
@@ -553,6 +555,18 @@ export function checkText(input, { items = 1 } = {}) {
       : `The 95% range runs from ${r.lo} to ${r.hi}. It leaves out ${r.none}, which means “no effect”, so this should be a clear result. But the paper says ${said}, which says it isn’t.`;
     const doubt = INTERVAL_SKIP.test(text.slice(Math.max(0, m.at - 120), m.end + 40));
     add('interval', m.at, m.end, doubt ? 'unsure' : 'mismatch', { ...about, title: 'The range and the p-value disagree', why: story + (doubt ? ' The text nearby suggests the p-value may belong to a different comparison.' : '') });
+  }
+
+  // Words against the p-value beside them: "a significant difference (p = 0.155)".
+  const level = levelOf(text);
+  for (const [from, to] of sentences(text)) for (const c of claimsIn(text.slice(from, to), level)) {
+    const at = from + c.at, end = from + c.end, said = pText(c.cmp, c.val), about = { cmp: c.cmp, printed: Number(c.val), said: c.val, says: c.says };
+    if (!c.clash) { if (!out.some((r) => r.at < end && r.end > at)) add('words', at, end, 'fits', { ...about, title: `The words match ${said}`, why: `The sentence claims ${c.says === 'yes' ? 'a significant result' : 'no significant result'}, and so does its p-value.` }); continue; }
+    const bar = c.cmp !== '=' && c.says === 'no';
+    const claim = !c.strong ? (c.says === 'yes' ? 'The sentence says that there is a difference' : 'The sentence says that there is no difference') : c.says === 'yes' ? 'The sentence claims a significant result' : 'The sentence says that the result is not significant';
+    // In published papers this clash is rare (about 1 claim in 1,000), so a wrong reading is as likely as a real one.
+    add('words', at, end, 'unsure', { ...about, title: `The words and ${said} say opposite things`,
+      why: `${claim}, but ${said} is ${c.says === 'yes' ? 'not below' : 'below'} the usual .05 cut-off. ${bar ? 'It may be the cut-off that the authors used, not the result. If so, the sentence should give the result too.' : 'Either the words or the number is wrong, the paper uses another cut-off, or the p-value is about something else.'}` });
   }
 
   out.sort((a, b) => a.at - b.at || a.end - b.end);

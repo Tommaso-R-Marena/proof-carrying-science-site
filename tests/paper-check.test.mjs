@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { checkText, checkAverage, checkSpread, checkShare, checkCount, checkTest, pValue, normalise, decimal, show, findAverages, MAX_CHARS } from '../public/paper-check-core.mjs';
+import { claimsIn, levelOf, side } from '../public/paper-check-words.mjs';
 import { leanFile, leanLink, LEAN_WEB } from '../public/paper-check-lean.mjs';
 
 const pub = new URL('../public/', import.meta.url);
@@ -157,6 +158,27 @@ test('honest papers are not blamed for corrections, one-sided tests or printing 
   assert.equal(v('weighted, 45% of the 28 participants'), 'unsure');
 });
 
+test('words against the p-value beside them', () => {
+  const clash = (t) => { const c = claimsIn(normalise(t)); return c.length ? c.some((x) => x.clash) : null; };
+  for (const t of ['There was a significant difference between groups (p = 0.155).', 'The difference remained significant (p = 0.071).', 'The effect of emotion was significant, F (2, 62) = .89, p = .42.',
+    'Body mass did not differ significantly between groups (Diet A: 89.67 ± 4.42, n = 12; Diet B: 93.42 ± 3.96, n = 12; p = 0.040).', 'It was not statistically significant (p = 0.006).', 'A Welch t-test indicated a non-significant difference (p = 0.040).']) assert.equal(clash(t), true, t);
+  for (const t of ['There was a significant difference between groups (p = 0.015).', 'No significant difference was found (p = 0.42).', 'The groups did not differ (p > .05).']) assert.equal(clash(t), false, t);
+  // Another reading is possible, so nothing is said.
+  for (const t of ['The difference was marginally significant (p = 0.071).', 'There was a trend towards a significant difference (p = 0.08).', 'P < 0.05 was considered significant.', 'Significant heterogeneity was found (I2 = 40%, p = 0.08).',
+    'NO was significantly associated with P62 (rho = -0.297; P = 0.038) and with age (P = 0.21).', 'Differences are marked: ns, not significant; *, P < 0.05.', 'The variables significant at p < 0.05 were kept.',
+    'Neither age (p = 0.34) nor side (p = 0.21) was significant.', 'The result was not significant after Bonferroni correction (p = 0.02).', 'A significant dose response was seen (p = 0.21, 0.03 and 0.04, respectively).']) assert.notEqual(clash(t), true, t);
+  assert.deepEqual(levelOf('A p value below 0.10 was considered significant.'), { loose: true, strict: false, corrected: false });
+  assert.equal(levelOf('Significance was set at p < 0.01.').strict, true);
+  assert.equal(claimsIn('The effect was significant (p = 0.08).', { loose: true })[0].clash, false);
+  assert.deepEqual([side('=', '0.05'), side('<', '0.10'), side('>', '0.05'), side('=', '.049')], [null, null, 'no', 'yes']);
+  const r = only('The groups differed significantly (p = 0.155).');
+  assert.deepEqual([r.kind, r.verdict, r.quote], ['words', 'unsure', 'p = 0.155']);
+  assert.match(r.why, /claims a significant result, but p = 0\.155 is not below/);
+  assert.match(only('There was no significant difference between the groups (p < 0.05).').why, /may be the cut-off/);
+  // A p-value that fits its own test can still clash with the sentence.
+  assert.deepEqual(checkText('The groups differed significantly, t(28) = 1.50, p = .145.').results.map((x) => [x.kind, x.verdict]), [['test', 'fits'], ['words', 'unsure']]);
+});
+
 test('the answer about the scores changes the result', () => {
   const text = 'The group (n = 28) had an average of 3.48 (SD = 1.21).';
   assert.equal(checkText(text).results[0].verdict, 'impossible');
@@ -177,7 +199,7 @@ test('marks point at the right characters, also with look-alike signs', () => {
 
 test('long and hostile text is handled quickly', () => {
   const started = Date.now();
-  for (const t of ['('.repeat(60000), 't(28) = '.repeat(20000), 't(28) =' + ' '.repeat(150000) + '2', 'mean '.repeat(40000), '1'.repeat(200000), 'OR = 1.2, 95% CI '.repeat(12000), 'n = 28, M = '.repeat(15000), '45% of the '.repeat(15000)]) checkText(t);
+  for (const t of ['('.repeat(60000), 't(28) = '.repeat(20000), 't(28) =' + ' '.repeat(150000) + '2', 'mean '.repeat(40000), '1'.repeat(200000), 'OR = 1.2, 95% CI '.repeat(12000), 'n = 28, M = '.repeat(15000), '45% of the '.repeat(15000), 'not significant (p = 0.04) '.repeat(9000), 'significant '.repeat(20000), 'no '.repeat(60000) + 'significant (p = 0.04)', 'p = 0.2 and '.repeat(20000)]) checkText(t);
   assert.ok(Date.now() - started < 5000, `${Date.now() - started} ms`);
   assert.throws(() => checkText('x'.repeat(MAX_CHARS + 1)), RangeError);
 });
@@ -200,7 +222,7 @@ test('proof files hold every whole-number finding and none of the pasted words',
 
 test('the page keeps its promises', async () => {
   const html = read('paper-check.html'), page = read('paper-check.mjs'), pdf = read('paper-check-pdf.mjs');
-  for (const code of [page, pdf, read('paper-check-core.mjs'), read('paper-check-lean.mjs')]) for (const word of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'localStorage', 'sessionStorage', 'indexedDB', 'innerHTML', 'eval(']) assert.ok(!code.includes(word), word);
+  for (const code of [page, pdf, read('paper-check-core.mjs'), read('paper-check-words.mjs'), read('paper-check-lean.mjs')]) for (const word of ['fetch(', 'XMLHttpRequest', 'sendBeacon', 'WebSocket', 'localStorage', 'sessionStorage', 'indexedDB', 'innerHTML', 'eval(']) assert.ok(!code.includes(word), word);
   assert.ok(!/from '\.\/paper-check-pdf|vendor\/pdfjs/.test(page), 'PDF.js is loaded only when a PDF is opened');
   for (const said of ['Your text stays on this device', 'not a verdict on them', 'No marks doesn’t mean the paper is right', 'if each score was a whole number', 'not your text']) assert.ok(html.includes(said), said);
   const { EXAMPLE, SAMPLES } = await import('../public/paper-check.mjs');
