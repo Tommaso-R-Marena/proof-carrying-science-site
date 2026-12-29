@@ -18,8 +18,8 @@ each change came from; it is not proof that the code is correct.
 ## What the check does
 
 `scripts/check_reconciled_prs.py` compares the committed tree with one retained source commit, named by
-its exact id and kept by the branch `archive/source-intake-20261228-3`, which contains the two before it,
-`archive/source-intake-20261228-2` and `archive/source-intake-20261228`. **Do not delete these branches.** (In
+its exact id and kept by the branch `archive/source-intake-20261229`, which contains the three before it,
+`archive/source-intake-20261228-3`, `archive/source-intake-20261228-2` and `archive/source-intake-20261228`. **Do not delete these branches.** (In
 November this was a tag; the tool used today could not push tags.) Every original pull
 request head and the retained commit of 5 November 2026 are ancestors of it. Added, missing or changed
 files fail the check, except the four integration files it lists. `public/` must equal the retained
@@ -68,3 +68,11 @@ changed with it:
   browser.
 
 The Worker, its settings and the live database were not changed.
+
+## Fourth intake, 29 December 2026
+
+Paper Check has one more check: a sentence whose words and p-value say opposite things
+(`public/paper-check-words.mjs`, described in `docs/PAPER_CHECK_V1.md`). The change touches only Paper Check's
+own files, its entry in `public/runtime-connections.json`, its tests and its evidence. The owner asked Claude
+to keep improving the project; no person has reviewed the exact bytes. The Worker, its settings and the live
+database were not changed.
